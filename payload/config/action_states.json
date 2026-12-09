@@ -1,0 +1,158 @@
+{
+  "schema_version": 2,
+  "states": {
+    "walk": {
+      "label": "걷기",
+      "group": "locomotion",
+      "detection": "rule",
+      "definition": "양다리를 번갈아 디디며 이동하는 반복 동작",
+      "lookback_frames": 18,
+      "minimum_samples": 6,
+      "ankle_spread_change_m": 0.14,
+      "minimum_motion_per_leg_m": 0.06,
+      "carry_frames": 60,
+      "carry_pose_error_m": 0.14,
+      "restoration": "matched_gait"
+    },
+    "Standing": {
+      "label": "서 있기",
+      "group": "posture",
+      "detection": "rule",
+      "definition": "몸통을 세우고 다리를 펴 지면 위에 서 있는 자세",
+      "minimum_knee_angle_deg": 145,
+      "minimum_hip_angle_deg": 145,
+      "maximum_ankle_spread_change_m": 0.07,
+      "carry_frames": 45,
+      "carry_pose_error_m": 0.09,
+      "restoration": "lower_body_template",
+      "thigh": [0.0, 1.0, 0.0],
+      "shin": [0.0, 1.0, 0.0]
+    },
+    "arm_raise": {
+      "label": "팔 들어 올리기",
+      "group": "gesture",
+      "detection": "rule",
+      "definition": "한쪽 또는 양쪽 팔을 위로 들어 손목이 어깨보다 높은 상태",
+      "wrist_above_shoulder_m": 0.07,
+      "carry_frames": 24,
+      "carry_pose_error_m": 0.10,
+      "restoration": "observed_raised_arm"
+    },
+    "arm_swing": {
+      "label": "팔 흔들기",
+      "group": "gesture",
+      "detection": "rule",
+      "definition": "한쪽 또는 양쪽 손목이 어깨를 기준으로 빠르고 큰 움직임을 연속해서 보이는 동작",
+      "minimum_speed_mps": 0.75,
+      "minimum_travel_m": 0.20,
+      "minimum_leg_speed_ratio": 1.5,
+      "carry_frames": 8,
+      "carry_pose_error_m": 0.10,
+      "restoration": "none"
+    },
+    "Sitting": {
+      "label": "앉기",
+      "group": "posture",
+      "detection": "rule",
+      "definition": "골반을 낮추고 굽힌 다리와 몸통을 의자나 바닥에 지지하는 자세",
+      "maximum_knee_angle_deg": 130,
+      "maximum_hip_angle_deg": 130,
+      "carry_frames": 75,
+      "carry_pose_error_m": 0.12,
+      "restoration": "lower_body_template",
+      "thigh": [0.0, 0.25, 1.0],
+      "shin": [0.0, 1.0, 0.0]
+    },
+    "boxing": {
+      "label": "복싱",
+      "group": "activity",
+      "detection": "catalog_only",
+      "definition": "복싱 맥락에서 가드 자세와 펀치 또는 회피 동작이 이어지는 행동",
+      "evidence": ["가드와 펀치 동작의 전환", "상체 이동과 발 동작의 연속성"],
+      "restoration": "none"
+    },
+    "lying_prone": {
+      "label": "엎드리기",
+      "group": "posture",
+      "detection": "catalog_only",
+      "definition": "가슴과 배가 아래를 향하며 몸통을 지지면 가까이에 둔 자세",
+      "evidence": ["몸통이 지지면과 거의 평행", "가슴이 아래를 향함"],
+      "restoration": "none"
+    },
+    "kick": {
+      "label": "발차기",
+      "group": "gesture",
+      "detection": "catalog_only",
+      "definition": "한쪽 다리를 몸 바깥 방향으로 빠르게 뻗었다가 거두는 동작",
+      "evidence": ["차는 다리의 무릎과 발목 궤적", "반대쪽 다리의 지지와 발차기 뒤의 복귀"],
+      "restoration": "none"
+    },
+    "leg_lift": {
+      "label": "한쪽 다리 들기",
+      "group": "gesture",
+      "detection": "rule",
+      "definition": "한 발로 지지하면서 반대쪽 다리를 높이 들어 올리는 동작",
+      "minimum_ankle_height_difference_m": 0.17,
+      "minimum_knee_height_difference_m": 0.06,
+      "minimum_samples": 4,
+      "carry_frames": 12,
+      "carry_pose_error_m": 0.12,
+      "restoration": "none"
+    },
+    "jump_in_place": {
+      "label": "제자리 뛰기",
+      "group": "locomotion",
+      "detection": "catalog_only",
+      "definition": "지면에서 몸을 띄운 뒤 수평 이동이 적은 위치에 착지하는 동작",
+      "evidence": ["이륙·공중·착지의 연속 구간", "이륙점과 착지점 사이의 작은 수평 변위"],
+      "restoration": "none"
+    },
+    "long_jump": {
+      "label": "멀리 뛰기",
+      "group": "locomotion",
+      "detection": "catalog_only",
+      "definition": "수평 방향으로 도약해 이륙점에서 떨어진 위치에 착지하는 동작",
+      "evidence": ["이륙·공중·착지의 연속 구간", "보정된 공간에서 확인한 이륙점과 착지점의 수평 변위"],
+      "restoration": "none"
+    },
+    "run": {
+      "label": "달리기",
+      "group": "locomotion",
+      "detection": "catalog_only",
+      "definition": "양다리를 번갈아 디디면서 양발이 지면에서 떨어지는 구간이 반복되는 이동",
+      "evidence": ["반복되는 양다리 움직임", "발의 접지와 공중 구간"],
+      "restoration": "none"
+    },
+    "crouch": {
+      "label": "쭈그려 앉기",
+      "group": "posture",
+      "detection": "catalog_only",
+      "definition": "무릎과 엉덩이를 깊게 굽혀 몸을 낮추고 발로 체중을 지탱하는 자세",
+      "evidence": ["골반 높이의 감소", "무릎과 엉덩이 굽힘", "발 지지와 골반을 받치는 물체 유무"],
+      "restoration": "none"
+    },
+    "shooting_stance": {
+      "label": "사격 자세",
+      "group": "activity",
+      "detection": "catalog_only",
+      "definition": "사격 장비를 겨누는 모습으로 확인되는 자세",
+      "evidence": ["장비의 시각적 확인", "장비와 손·상체 자세의 관계"],
+      "restoration": "none"
+    },
+    "viewing_phone": {
+      "label": "휴대전화 보기",
+      "group": "activity",
+      "detection": "catalog_only",
+      "definition": "휴대전화 화면에 주의를 두고 바라보는 행동",
+      "evidence": ["휴대전화의 시각적 확인", "머리 방향과 화면 위치의 일치"],
+      "restoration": "none"
+    },
+    "ect": {
+      "label": "미정의",
+      "group": "unknown",
+      "detection": "fallback",
+      "definition": "현재 구현된 판별 규칙의 근거가 부족하거나 정의된 행동으로 분류할 수 없는 상태",
+      "restoration": "none"
+    }
+  }
+}

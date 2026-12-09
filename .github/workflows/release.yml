@@ -1,0 +1,108 @@
+name: Build UHMP release
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            asset: windows-x64
+          - runner: macos-15
+            asset: macos-arm64
+          - runner: ubuntu-24.04
+            asset: linux-x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libegl1 libgl1 libxcb-cursor0 libxkbcommon-x11-0 libxcb-xinerama0 libpulse0
+      - name: Install native dependencies
+        run: python -m pip install --only-binary=:all: -r requirements-build.txt
+      - name: Bundle app and Python runtime
+        run: python -m PyInstaller --noconfirm uhmp.spec
+      - name: Smoke test Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath ./dist/UHMP/UHMP.exe -ArgumentList '--smoke-test' -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -ne 0) { exit $process.ExitCode }
+      - name: Smoke test macOS app
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict dist/UHMP.app
+          dist/UHMP.app/Contents/MacOS/UHMP --smoke-test
+      - name: Smoke test Linux executable
+        if: runner.os == 'Linux'
+        run: dist/UHMP/UHMP --smoke-test
+      - name: Collect notices
+        run: python collect_notices.py
+      - name: Archive Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          Copy-Item LICENSE,THIRD-PARTY.md -Destination dist/UHMP
+          Copy-Item third-party-notices -Recurse -Destination dist/UHMP
+          Compress-Archive -LiteralPath dist/UHMP -DestinationPath "UHMP-$env:RELEASE_TAG-windows-x64.zip"
+      - name: Archive macOS
+        if: runner.os == 'macOS'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          mkdir package
+          mv dist/UHMP.app package/
+          cp LICENSE THIRD-PARTY.md package/
+          cp -R third-party-notices package/
+          ditto -c -k --sequesterRsrc --keepParent package "UHMP-${RELEASE_TAG}-macos-arm64.zip"
+      - name: Archive Linux
+        if: runner.os == 'Linux'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cp LICENSE THIRD-PARTY.md dist/UHMP/
+          cp -R third-party-notices dist/UHMP/
+          tar -czf "UHMP-${RELEASE_TAG}-linux-x64.tar.gz" -C dist UHMP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: |
+            UHMP-*.zip
+            UHMP-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Publish verified platform bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cd assets
+          sha256sum UHMP-* > SHA256SUMS.txt
+          gh release create "$RELEASE_TAG" --verify-tag --title "UHMP $RELEASE_TAG" \
+            --notes "Windows x64, Apple Silicon macOS, and Linux x64 bundles. Each bundle passed a headless application, video codec, pose model, and forecast smoke test." \
+            UHMP-* SHA256SUMS.txt
