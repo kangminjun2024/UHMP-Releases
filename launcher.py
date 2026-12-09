@@ -14,7 +14,7 @@ def main() -> int:
             if "cv2" in os.environ.get(key, ""):
                 os.environ.pop(key)
     if "--smoke-test" in sys.argv:
-        os.environ["QT_QPA_PLATFORM"] = "offscreen"
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from smoke_test import smoke_test
 
         smoke_test()

@@ -29,8 +29,9 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y libegl1 libgl1 libxcb-cursor0 libxkbcommon-x11-0 libxcb-xinerama0 \
-            libpulse0 libva2 libva-drm2 libva-x11-2 libvdpau1 libasound2t64 libportaudio2
+          sudo apt-get install -y libegl1 libgl1 libgles2 libxcb-cursor0 libxkbcommon-x11-0 \
+            libxcb-xinerama0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 libxcb-randr0 \
+            libpulse0 libva2 libva-drm2 libva-x11-2 libvdpau1 libasound2t64 libportaudio2 xvfb xauth
       - name: Install native dependencies
         run: |
           python -m pip install --only-binary=:all: -r requirements-build.txt
@@ -49,7 +50,7 @@ jobs:
           dist/UHMP.app/Contents/MacOS/UHMP --smoke-test
       - name: Smoke test Linux executable
         if: runner.os == 'Linux'
-        run: dist/UHMP/UHMP --smoke-test
+        run: xvfb-run -a env QT_QPA_PLATFORM=xcb dist/UHMP/UHMP --smoke-test
       - name: Collect notices
         run: python collect_notices.py
       - name: Archive Windows
