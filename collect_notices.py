@@ -13,7 +13,9 @@ def main() -> None:
             if ".dist-info" not in path.as_posix():
                 continue
             name = path.name.upper()
-            if "licenses" not in path.parts and not name.startswith(("LICENSE", "COPYING", "NOTICE")):
+            if not any(part.lower() == "licenses" for part in path.parts) and not name.startswith(
+                ("LICENSE", "COPYING", "NOTICE")
+            ):
                 continue
             source = Path(dist.locate_file(path))
             if not source.is_file():

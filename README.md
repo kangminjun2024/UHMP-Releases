@@ -4,7 +4,7 @@ UHMP v1.4.1 공개 배포 저장소입니다. 웹캠 또는 영상에서 한 사
 
 ## 다운로드와 실행
 
-[GitHub Releases](../../releases)에서 운영체제에 맞는 파일을 받으세요. 압축 안의 전체 폴더를 함께 유지하면 Python을 따로 설치할 필요가 없습니다.
+[GitHub Releases](https://github.com/kangminjun2024/UHMP-Releases/releases)에서 운영체제에 맞는 파일을 받으세요. 압축 안의 전체 폴더를 함께 유지하면 Python을 따로 설치할 필요가 없습니다.
 
 | 운영체제 | 파일 | 실행 |
 | --- | --- | --- |
